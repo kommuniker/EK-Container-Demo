@@ -1,0 +1,16 @@
+.git
+.gitignore
+.devcontainer
+.vscode
+.idea
+.github
+.DS_Store
+/hello
+/out
+*.test
+*.out
+README.md
+*.md
+LICENSE
+go.work
+go.work.sum

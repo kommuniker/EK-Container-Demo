@@ -1,0 +1,10 @@
+# Dev: plain HTTP on :80, proxying to the Go binary running in the workspace container on :8080.
+# On the VPS, replace the :80 block with your domain (Caddy will fetch a Let's Encrypt cert automatically):
+#
+#   example.com {
+#       reverse_proxy 127.0.0.1:8080
+#   }
+
+:80 {
+	reverse_proxy workspace:8080
+}

@@ -1,0 +1,9 @@
+/hello
+*.test
+*.out
+*.prof
+.vscode/
+.idea/
+.DS_Store
+.env
+.env.local

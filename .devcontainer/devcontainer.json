@@ -1,0 +1,37 @@
+{
+  "name": "Go + Postgres + Caddy",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "workspace",
+  "workspaceFolder": "/workspace",
+  "forwardPorts": [80, 8080, 5432],
+  "otherPortsAttributes": {
+    "onAutoForward": "silent"
+  },
+  "mounts": [
+    "source=claude-config-${devcontainerId},target=/home/vscode/.claude,type=volume",
+    "source=codex-config-${devcontainerId},target=/home/vscode/.codex,type=volume",
+    "source=gemini-config-${devcontainerId},target=/home/vscode/.gemini,type=volume"
+  ],
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "golang.go",
+        "ms-azuretools.vscode-docker",
+        "ms-azuretools.vscode-containers",
+        "redhat.vscode-yaml",
+        "tamasfe.even-better-toml",
+        "EditorConfig.EditorConfig",
+        "anthropic.claude-code"
+      ],
+      "settings": {
+        "go.useLanguageServer": true,
+        "go.lintOnSave": "package",
+        "[go]": {
+          "editor.formatOnSave": true,
+          "editor.codeActionsOnSave": { "source.organizeImports": "explicit" }
+        }
+      }
+    }
+  },
+  "postCreateCommand": "go version && psql --version && sudo chown -R vscode:vscode /home/vscode/.claude /home/vscode/.codex /home/vscode/.gemini && sudo npm install -g @anthropic-ai/claude-code@2.1.126 @openai/codex@0.128.0 @google/gemini-cli@0.40.1"
+}
