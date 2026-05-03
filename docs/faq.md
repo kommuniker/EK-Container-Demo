@@ -4,7 +4,9 @@ This file keeps the root README focused on the main tutorial path. Read these se
 
 ## How do I log in to an AI client that runs inside the container?
 
-Claude Code, Codex, and Gemini CLI are installed automatically when the dev container is created. Run `claude`, `codex`, or `gemini` from a terminal inside the dev container, and the CLI prints a URL. The container is *not* a different network: VS Code forwards the OAuth callback port back to your host browser automatically, so the "click this link, log in, get redirected back" flow works without extra setup. Open the URL in your host browser, authorize, and the CLI on the other side picks up the callback.
+Claude Code, Codex, and Gemini CLI are installed in the devcontainer image. Run `claude`, `codex`, or `gemini` from a terminal inside the dev container, and the CLI prints a URL. The container is *not* a different network: VS Code forwards the OAuth callback port back to your host browser automatically, so the "click this link, log in, get redirected back" flow works without extra setup. Open the URL in your host browser, authorize, and the CLI on the other side picks up the callback.
+
+If the terminal says `claude: command not found`, you are probably inside a container created before `.devcontainer/Dockerfile` started installing the CLIs. Rebuild the dev container, then open a new terminal.
 
 The reason your login survives a container rebuild is the three named volumes in `devcontainer.json`:
 
@@ -135,4 +137,4 @@ docker compose -f .devcontainer/docker-compose.yml up -d
 docker compose -f .devcontainer/docker-compose.yml exec workspace bash
 ```
 
-The Go, Postgres, and Caddy stack works. Plain Docker Compose does not apply devcontainer features or run `postCreateCommand`, so it will not install Node/npm, Claude Code, Codex, or Gemini CLI by itself. Use VS Code, GoLand, or the `devcontainer` CLI when you want the full dev environment. If you insist on plain Compose, install Node/npm in the workspace container first, then run `make install-ai-tools`.
+The Go, Postgres, Caddy, Node/npm, Claude Code, Codex, and Gemini CLI stack works because Compose builds `.devcontainer/Dockerfile`. Plain Docker Compose still does not run `postCreateCommand`, so it will not chown the auth volumes the same way devcontainer tooling does. Use VS Code, GoLand, or the `devcontainer` CLI when you want the full editor-integrated dev environment.

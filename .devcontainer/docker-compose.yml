@@ -1,6 +1,9 @@
 services:
   workspace:
-    image: mcr.microsoft.com/devcontainers/go:1.26-bookworm@sha256:fe5d30ee051db0b5bd7818f3861a4d60a8a5f1b937a8a0c0fe14f6dd656f962f
+    build:
+      context: ..
+      dockerfile: .devcontainer/Dockerfile
+    image: ek-container-demo-dev:latest
     volumes:
       - ..:/workspace:cached
     command: sleep infinity
