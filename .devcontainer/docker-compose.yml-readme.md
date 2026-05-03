@@ -9,7 +9,7 @@ This file defines the services that make up the development environment:
 It relates directly to:
 
 - `.devcontainer/devcontainer.json`, which tells devcontainer tooling to use the `workspace` service.
-- `.devcontainer/Dockerfile`, which builds the workspace image with Go, Node/npm, Claude Code, Codex, and Gemini CLI.
+- `.devcontainer/Dockerfile`, which builds the workspace image with Go, Node/npm, `psql`, Claude Code, Codex, and Gemini CLI.
 - `.devcontainer/Caddyfile`, which configures the reverse proxy.
 - `Makefile`, whose database targets use the `DATABASE_URL` provided here.
 - `db/migrations/001_create_project_tasks.sql` and `db/seed.sql`, which run against the Postgres service.

@@ -5,6 +5,7 @@ This file collects common commands so you and a teammate do not have to memorize
 Important targets:
 
 - `make run` starts the Go server during development.
+- `make dev-start` starts the Go server in the background if it is not already running.
 - `make check` runs tests and `go vet`.
 - `make migrate` applies SQL migrations to the dev Postgres database.
 - `make seed` loads the small shared demo dataset.

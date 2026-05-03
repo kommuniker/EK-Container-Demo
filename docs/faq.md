@@ -137,4 +137,4 @@ docker compose -f .devcontainer/docker-compose.yml up -d
 docker compose -f .devcontainer/docker-compose.yml exec workspace bash
 ```
 
-The Go, Postgres, Caddy, Node/npm, Claude Code, Codex, and Gemini CLI stack works because Compose builds `.devcontainer/Dockerfile`. Plain Docker Compose still does not run `postCreateCommand`, so it will not chown the auth volumes the same way devcontainer tooling does. Use VS Code, GoLand, or the `devcontainer` CLI when you want the full editor-integrated dev environment.
+The Go, Postgres, Caddy, Node/npm, `psql`, Claude Code, Codex, and Gemini CLI stack works because Compose builds `.devcontainer/Dockerfile`. Plain Docker Compose still does not run `postCreateCommand`, so it will not chown the auth volumes the same way devcontainer tooling does. Use VS Code, GoLand, or the `devcontainer` CLI when you want the full editor-integrated dev environment.

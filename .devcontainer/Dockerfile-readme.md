@@ -2,7 +2,7 @@
 
 This file builds the development workspace image used by `.devcontainer/docker-compose.yml`.
 
-It starts from the Go devcontainer base image, copies Node/npm from the official Node 22 image, and installs the dev-only AI CLIs:
+It starts from the Go devcontainer base image, installs the Postgres client, copies Node/npm from the official Node 22 image, and installs the dev-only AI CLIs:
 
 - Claude Code
 - Codex

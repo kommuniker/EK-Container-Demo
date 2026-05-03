@@ -6,6 +6,8 @@ It sets the workspace folder, forwards useful ports, installs editor extensions,
 
 The CLIs themselves are installed in `.devcontainer/Dockerfile`, so they are present as soon as the rebuilt workspace container starts. If an older container is already running, rebuild it before expecting `claude`, `codex`, or `gemini` on `PATH`.
 
+`postStartCommand` runs `make dev-start`, which starts the Go app in the background if it is not already running.
+
 It relates directly to:
 
 - `.devcontainer/docker-compose.yml`, which defines the services.

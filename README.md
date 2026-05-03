@@ -35,7 +35,7 @@ Steps 1-2 happen on the host. Steps 3-5 run **inside the dev container terminal*
 1. Install Docker Desktop (or OrbStack) and VS Code with the **Dev Containers** extension.
 2. Open this repo in VS Code and run "Dev Containers: Reopen in Container". First build takes a few minutes; subsequent opens are cached.
 3. *(in dev container)* `make check`
-4. *(in dev container)* `make run`, then browse to <http://localhost:8080> (direct) or <http://localhost:8081> (via the Caddy reverse proxy).
+4. Browse to <http://localhost:8080> (direct) or <http://localhost:8081/app/> (via the Caddy reverse proxy). The dev container starts the Go app automatically with `make dev-start`. <http://localhost:8081/> only confirms that Caddy itself is running.
 5. *(in dev container, second terminal)* `make migrate` and `make seed` load the shared demo schema into local Postgres. `DATABASE_URL` is already set inside the container.
 6. *(host terminal)* `make prod-build`, `make size`, and `make prod-run` to compare the production image. From a second host terminal: `curl http://localhost:8080/` and `curl http://localhost:8080/health` while `make prod-run` is running.
 
@@ -56,7 +56,7 @@ Expected checkpoints:
 | `main.go` | The small Go HTTP server used by the demo. |
 | `main_test.go` | Route tests for `/`, `/health`, missing paths, and method handling. |
 | `Dockerfile` | Multi-stage production image build. |
-| `.devcontainer/Dockerfile` | Development workspace image with Go, Node/npm, Claude Code, Codex, and Gemini CLI. |
+| `.devcontainer/Dockerfile` | Development workspace image with Go, Node/npm, `psql`, Claude Code, Codex, and Gemini CLI. |
 | `.devcontainer/` | Editor-aware development environment: workspace, Postgres, and Caddy. |
 | `db/migrations/` | Shared database schema changes committed to Git. |
 | `db/seed.sql` | Small deterministic demo dataset. |
@@ -107,7 +107,7 @@ Claude Code, Codex, and Gemini CLI are useful while writing code, so the devcont
 
 | Image | Approx size |
 |---|---|
-| devcontainer workspace image with Go, Node, Claude Code, Codex, and Gemini CLI | ~1.6 GB |
+| devcontainer workspace image with Go, Node, `psql`, Claude Code, Codex, and Gemini CLI | ~1.6 GB |
 | `golang:1.26-bookworm` (build stage only) | ~840 MB |
 | `gcr.io/distroless/static-debian12:nonroot` (base) | ~2 MB |
 | **final prod image** | **~10 MB** |
@@ -147,7 +147,7 @@ flowchart TB
     Code -. bind mount /workspace .- WS
     DD -- runs --> DevC
     WS --> PG
-    CD -- "host :8081 → container :80 → app :8080" --> WS
+    CD -- "host :8081/app → container :80 → app :8080" --> WS
 
     Code -- git push --> Repo
     Repo --> CI
@@ -159,7 +159,7 @@ What the arrows are saying:
 
 - **Source code lives on your laptop**, in your normal repo directory. The dev container does not contain a copy — it bind-mounts the directory into `/workspace`, so an edit in VS Code is the same edit on disk.
 - **VS Code on the host** drives everything. "Reopen in Container" tells Docker Desktop to start the dev container and connects VS Code's UI to a server running inside it.
-- **Inside the dev container**, the workspace service has the Go toolchain, Node/npm, Claude Code, Codex, and Gemini CLI. Postgres and Caddy run as sibling services on the same Docker network. The AI CLIs are available in development, but they are never copied into production.
+- **Inside the dev container**, the workspace service has the Go toolchain, Node/npm, `psql`, Claude Code, Codex, and Gemini CLI. It starts the Go app automatically with `make dev-start`. Postgres and Caddy run as sibling services on the same Docker network. The AI CLIs are available in development, but they are never copied into production.
 - **Git** runs inside the container but pushes through the container's network out to GitHub. Your commits land in the repo on disk *and* on GitHub.
 - **CI on GitHub** runs `docker build` against the same `Dockerfile` you'd run locally and produces the small prod image. That image is what gets deployed — never the dev container.
 

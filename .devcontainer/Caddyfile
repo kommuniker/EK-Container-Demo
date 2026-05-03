@@ -1,4 +1,4 @@
-# Dev: plain HTTP on container :80, published on host :8081, proxying to the Go binary running in the workspace container on :8080.
+# Dev: plain HTTP on container :80, published on host :8081.
 # On the VPS, replace the :80 block with your domain (Caddy will fetch a Let's Encrypt cert automatically):
 #
 #   example.com {
@@ -6,5 +6,9 @@
 #   }
 
 :80 {
-	reverse_proxy workspace:8080
+	respond / "Caddy is running. The Go app starts automatically; open /app/." 200
+
+	handle_path /app/* {
+		reverse_proxy workspace:8080
+	}
 }

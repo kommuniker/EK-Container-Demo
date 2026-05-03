@@ -1,9 +1,27 @@
 DB_URL ?= $(DATABASE_URL)
 
-.PHONY: run build test vet check migrate seed install-ai-tools prod-build prod-run size clean
+.PHONY: run dev-start build test vet check migrate seed install-ai-tools prod-build prod-run size clean
 
 run:
 	go run .
+
+dev-start:
+	@mkdir -p /tmp/ek-container-demo
+	@if [ -f /tmp/ek-container-demo/server.pid ] && kill -0 "$$(cat /tmp/ek-container-demo/server.pid)" 2>/dev/null; then \
+		echo "Go dev server is already running"; \
+	else \
+		echo "Starting Go dev server on :8080"; \
+		go build -o /tmp/ek-container-demo/server .; \
+		nohup /tmp/ek-container-demo/server > /tmp/ek-container-demo/server.log 2>&1 & echo $$! > /tmp/ek-container-demo/server.pid; \
+		sleep 1; \
+		if kill -0 "$$(cat /tmp/ek-container-demo/server.pid)" 2>/dev/null; then \
+			echo "Go dev server is running on :8080"; \
+		else \
+			echo "Go dev server failed to start. Log:"; \
+			cat /tmp/ek-container-demo/server.log; \
+			exit 1; \
+		fi; \
+	fi
 
 build:
 	go build -o ek-container-demo .
