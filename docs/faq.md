@@ -4,7 +4,7 @@ This file keeps the root README focused on the main tutorial path. Read these se
 
 ## How do I log in to an AI client that runs inside the container?
 
-First run `make install-ai-tools` from a terminal inside the dev container. Then run `claude`, `codex`, or `gemini`, and the CLI prints a URL. The container is *not* a different network: VS Code forwards the OAuth callback port back to your host browser automatically, so the "click this link, log in, get redirected back" flow works without extra setup. Open the URL in your host browser, authorize, and the CLI on the other side picks up the callback.
+Claude Code, Codex, and Gemini CLI are installed automatically when the dev container is created. Run `claude`, `codex`, or `gemini` from a terminal inside the dev container, and the CLI prints a URL. The container is *not* a different network: VS Code forwards the OAuth callback port back to your host browser automatically, so the "click this link, log in, get redirected back" flow works without extra setup. Open the URL in your host browser, authorize, and the CLI on the other side picks up the callback.
 
 The reason your login survives a container rebuild is the three named volumes in `devcontainer.json`:
 
@@ -135,4 +135,4 @@ docker compose -f .devcontainer/docker-compose.yml up -d
 docker compose -f .devcontainer/docker-compose.yml exec workspace bash
 ```
 
-The Go, Postgres, and Caddy stack works. If you want the optional AI CLIs in this mode too, run `make install-ai-tools` from inside the workspace container.
+The Go, Postgres, and Caddy stack works. Plain Docker Compose does not apply devcontainer features or run `postCreateCommand`, so it will not install Node/npm, Claude Code, Codex, or Gemini CLI by itself. Use VS Code, GoLand, or the `devcontainer` CLI when you want the full dev environment. If you insist on plain Compose, install Node/npm in the workspace container first, then run `make install-ai-tools`.

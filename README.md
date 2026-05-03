@@ -2,7 +2,7 @@
 
 A hands-on walkthrough: one Go HTTP server, two very different containers.
 
-- The **dev container** is ~1.2-1.6 GB and comfortable. It has the Go toolchain, Postgres client, Caddy, and optional AI helpers (Claude Code, Codex, Gemini).
+- The **dev container** is ~1.2-1.6 GB and comfortable. It has the Go toolchain, Node/npm for dev CLIs, Postgres client, Caddy, Claude Code, Codex, and Gemini CLI.
 - The **production image** is ~10 MB and has nothing but the binary. No shell, no package manager, no AI tools.
 
 The lesson: dev and prod do not want the same things. Treating them as one image gives you a fat, slow, vulnerable runtime *and* a brittle development setup. Treating them as two gives you a comfortable place to write code and a tiny, hardened place to run it.
@@ -39,7 +39,7 @@ Steps 1-2 happen on the host. Steps 3-5 run **inside the dev container terminal*
 5. *(in dev container, second terminal)* `make migrate` and `make seed` load the shared demo schema into local Postgres. `DATABASE_URL` is already set inside the container.
 6. *(host terminal)* `make prod-build`, `make size`, and `make prod-run` to compare the production image. From a second host terminal: `curl http://localhost:8080/` and `curl http://localhost:8080/health` while `make prod-run` is running.
 
-Optional, inside the dev container: `make install-ai-tools` to install Claude Code, Codex, and Gemini CLI. They are deliberately kept out of the production image.
+Claude Code, Codex, and Gemini CLI are installed automatically when the dev container is created. If you need to reinstall or update those CLIs inside the container, run `make install-ai-tools`. They are deliberately kept out of the production image.
 
 Expected checkpoints:
 
@@ -98,14 +98,14 @@ The compiler, module cache, and source tree are needed to *produce* the binary. 
 
 ## Why no AI CLIs in prod?
 
-Claude Code, Codex, and Gemini CLI are useful while writing code, so this repo provides a dev-only `make install-ai-tools` target. None of them belong on a server that is serving HTTP traffic. They have credentials, they call out to LLM APIs, and they have shell access. Keep them on the dev side of the build.
+Claude Code, Codex, and Gemini CLI are useful while writing code, so the dev container installs them during setup and keeps their auth directories in Docker volumes. They do not belong on a server that is serving HTTP traffic. They have credentials, they call out to LLM APIs, and they have shell access. Keep them on the dev side of the build.
 
 ## Size comparison
 
 | Image | Approx size |
 |---|---|
-| `mcr.microsoft.com/devcontainers/go:1.26-bookworm` | ~1.2 GB |
-| dev container after optional AI CLIs are installed | ~1.6 GB |
+| `mcr.microsoft.com/devcontainers/go:1.26-bookworm` + Node feature | ~1.2 GB |
+| dev container after Claude Code, Codex, and Gemini CLI are installed | ~1.6 GB |
 | `golang:1.26-bookworm` (build stage only) | ~840 MB |
 | `gcr.io/distroless/static-debian12:nonroot` (base) | ~2 MB |
 | **final prod image** | **~10 MB** |
@@ -125,7 +125,7 @@ flowchart TB
     end
 
     subgraph DevC["Dev container ~1.2-1.6 GB"]
-      WS["workspace<br/>Go + optional AI CLIs"]
+      WS["workspace<br/>Go + Claude + Codex + Gemini"]
       PG[(postgres:17)]
       CD["caddy:2"]
     end
@@ -157,7 +157,7 @@ What the arrows are saying:
 
 - **Source code lives on your laptop**, in your normal repo directory. The dev container does not contain a copy — it bind-mounts the directory into `/workspace`, so an edit in VS Code is the same edit on disk.
 - **VS Code on the host** drives everything. "Reopen in Container" tells Docker Desktop to start the dev container and connects VS Code's UI to a server running inside it.
-- **Inside the dev container**, the workspace service has the Go toolchain. Postgres and Caddy run as sibling services on the same Docker network. AI CLIs can be installed there with `make install-ai-tools`, but they are never copied into production.
+- **Inside the dev container**, the workspace service has the Go toolchain, Node/npm, Claude Code, Codex, and Gemini CLI. Postgres and Caddy run as sibling services on the same Docker network. The AI CLIs are available in development, but they are never copied into production.
 - **Git** runs inside the container but pushes through the container's network out to GitHub. Your commits land in the repo on disk *and* on GitHub.
 - **CI on GitHub** runs `docker build` against the same `Dockerfile` you'd run locally and produces the small prod image. That image is what gets deployed — never the dev container.
 
@@ -244,6 +244,7 @@ Snapshot of pinned versions as of 2026-05-03. Refresh the digests and CLI versio
 |---|---|
 | `docker/dockerfile:1.7@sha256:a57df69d0ea827fb7266491f2813635de6f17269be881f696fbfdf2d83dda33e` | Dockerfile frontend |
 | `mcr.microsoft.com/devcontainers/go:1.26-bookworm@sha256:fe5d30ee051db0b5bd7818f3861a4d60a8a5f1b937a8a0c0fe14f6dd656f962f` | dev container workspace |
+| `ghcr.io/devcontainers/features/node:1` | Node/npm feature used to install Claude Code, Codex, and Gemini CLI |
 | `postgres:17@sha256:5b96f1a16bd9768b060dd2ffe55cb6225c4d9ef4d214a8b21eb08134869a97e4` | dev database |
 | `caddy:2@sha256:25cdc846626b62d05f6b633b9b40c2c9f6ef89b515dc76133cefd920f7dbe562` | dev reverse proxy |
 | `golang:1.26-bookworm@sha256:47ce5636e9936b2c5cbf708925578ef386b4f8872aec74a67bd13a627d242b19` | prod build stage |
@@ -263,13 +264,13 @@ The human-readable tags show intent; the digests make rebuilds deterministic.
 
 The "Dev Containers" extension itself lives on the **host** VS Code, not inside the dev container.
 
-### Optional CLIs installable via npm in the dev container
+### Dev CLIs installed via npm in the dev container
 
 - `@anthropic-ai/claude-code@2.1.126`
 - `@openai/codex@0.128.0`
 - `@google/gemini-cli@0.40.1`
 
-Install them with `make install-ai-tools` inside the dev container. The auth directories are kept in named Docker volumes so logins survive container rebuilds.
+They are installed automatically by `postCreateCommand` when the dev container is created. Run `make install-ai-tools` inside the dev container if you need to reinstall them. The auth directories are kept in named Docker volumes so logins survive container rebuilds.
 
 ### Go module dependencies
 

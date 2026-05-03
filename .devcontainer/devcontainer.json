@@ -7,6 +7,11 @@
   "otherPortsAttributes": {
     "onAutoForward": "silent"
   },
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "lts"
+    }
+  },
   "mounts": [
     "source=claude-config-${devcontainerId},target=/home/vscode/.claude,type=volume",
     "source=codex-config-${devcontainerId},target=/home/vscode/.codex,type=volume",
@@ -33,5 +38,5 @@
       }
     }
   },
-  "postCreateCommand": "go version && psql --version && sudo chown -R vscode:vscode /home/vscode/.claude /home/vscode/.codex /home/vscode/.gemini"
+  "postCreateCommand": "go version && psql --version && sudo chown -R vscode:vscode /home/vscode/.claude /home/vscode/.codex /home/vscode/.gemini && sudo npm install -g @anthropic-ai/claude-code@2.1.126 @openai/codex@0.128.0 @google/gemini-cli@0.40.1"
 }
