@@ -1,4 +1,4 @@
-# Dev: plain HTTP on :80, proxying to the Go binary running in the workspace container on :8080.
+# Dev: plain HTTP on container :80, published on host :8081, proxying to the Go binary running in the workspace container on :8080.
 # On the VPS, replace the :80 block with your domain (Caddy will fetch a Let's Encrypt cert automatically):
 #
 #   example.com {

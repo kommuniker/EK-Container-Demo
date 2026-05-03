@@ -1,11 +1,12 @@
 .git
 .gitignore
 .devcontainer
+.claude
 .vscode
 .idea
 .github
 .DS_Store
-/hello
+/ek-container-demo
 /out
 *.test
 *.out

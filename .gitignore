@@ -1,7 +1,8 @@
-/hello
+/ek-container-demo
 *.test
 *.out
 *.prof
+.claude/
 .vscode/
 .idea/
 .DS_Store

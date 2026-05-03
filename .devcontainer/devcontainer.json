@@ -3,7 +3,7 @@
   "dockerComposeFile": "docker-compose.yml",
   "service": "workspace",
   "workspaceFolder": "/workspace",
-  "forwardPorts": [80, 8080, 5432],
+  "forwardPorts": [8080, 5432],
   "otherPortsAttributes": {
     "onAutoForward": "silent"
   },
@@ -33,5 +33,5 @@
       }
     }
   },
-  "postCreateCommand": "go version && psql --version && sudo chown -R vscode:vscode /home/vscode/.claude /home/vscode/.codex /home/vscode/.gemini && sudo npm install -g @anthropic-ai/claude-code@2.1.126 @openai/codex@0.128.0 @google/gemini-cli@0.40.1"
+  "postCreateCommand": "go version && psql --version && sudo chown -R vscode:vscode /home/vscode/.claude /home/vscode/.codex /home/vscode/.gemini"
 }
